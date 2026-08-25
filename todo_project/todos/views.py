@@ -1,5 +1,5 @@
 from django.http import HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import redirect, render, get_object_or_404
 from .models import Todo
 
 
@@ -27,3 +27,25 @@ def todo_create(request):
         return redirect("/todos/")
 
     return render(request, "todos/create.html")
+
+def todo_update(request, todo_id):
+    todo = get_object_or_404(Todo, id=todo_id)
+
+    if request.method == "POST":
+        todo.title = request.POST.get("title")
+        todo.completed = request.POST.get("completed") == "on"
+
+        todo.save()
+
+        return redirect("/todos/")
+
+    return render(request, "todos/update.html", {"todo": todo})
+
+def todo_delete(request, todo_id):
+    todo = get_object_or_404(Todo, id=todo_id)
+
+    if request.method == "POST":
+        todo.delete()
+        return redirect("/todos/")
+
+    return render(request, "todos/delete.html", {"todo": todo})
